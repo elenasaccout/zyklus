@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zyklus</title>
+  <meta name="description" content="Persönlicher Zyklus-Tracker – deine Daten bleiben auf deinem Gerät.">
+  <meta name="theme-color" content="#faf6f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151114" media="(prefers-color-scheme: dark)">
+  <!-- iPhone: als App auf dem Home-Bildschirm -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Zyklus">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Zyklus</h1>
+  </header>
+
+  <main>
+    <!-- ===== Kalender ===== -->
+    <section id="view-calendar" class="view">
+      <div class="card status" id="status"></div>
+
+      <div class="card calendar">
+        <div class="cal-head">
+          <button type="button" class="icon-btn" id="prev-month" aria-label="Vorheriger Monat">‹</button>
+          <h2 id="month-label"></h2>
+          <button type="button" class="icon-btn" id="next-month" aria-label="Nächster Monat">›</button>
+        </div>
+        <div class="choices segmented mode-toggle" id="cal-mode" role="group" aria-label="Kalenderansicht"></div>
+        <div class="weekdays" aria-hidden="true">
+          <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
+        </div>
+        <div class="grid" id="grid"></div>
+        <button type="button" class="link-btn" id="go-today">Zu heute</button>
+      </div>
+
+      <ul class="legend" id="legend"></ul>
+
+      <div class="card phase-card" id="phase-card" hidden></div>
+    </section>
+
+    <!-- ===== Phasen & Ernährung ===== -->
+    <section id="view-phases" class="view" hidden>
+      <div id="phases"></div>
+    </section>
+
+    <!-- ===== Statistik ===== -->
+    <section id="view-stats" class="view" hidden>
+      <div id="stats"></div>
+    </section>
+
+    <!-- ===== Einstellungen ===== -->
+    <section id="view-settings" class="view" hidden>
+      <div class="card" id="install-hint" hidden>
+        <h3>Als App installieren</h3>
+        <p class="muted">Öffne diese Seite in Safari, tippe auf <strong>Teilen</strong> und dann auf <strong>Zum Home-Bildschirm</strong>. Danach startet Zyklus wie eine normale App.</p>
+      </div>
+
+      <div class="card">
+        <h3>Standardwerte</h3>
+        <p class="muted">Werden genutzt, bis du mindestens zwei Perioden eingetragen hast.</p>
+        <label class="field">
+          <span>Zykluslänge (Tage)</span>
+          <input type="number" id="set-cycle" min="21" max="45" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span>Periodendauer (Tage)</span>
+          <input type="number" id="set-period" min="2" max="10" inputmode="numeric">
+        </label>
+      </div>
+
+      <div class="card">
+        <h3>Backup</h3>
+        <p class="muted">Deine Daten liegen nur auf diesem Gerät. Exportiere regelmäßig ein Backup, zum Beispiel in die Dateien-App oder iCloud Drive.</p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="export-btn">Backup exportieren</button>
+          <button type="button" class="btn" id="import-btn">Backup importieren</button>
+        </div>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+      </div>
+
+      <div class="card">
+        <h3>Daten löschen</h3>
+        <p class="muted">Entfernt alle Einträge von diesem Gerät.</p>
+        <button type="button" class="btn danger" id="delete-btn">Alle Daten löschen</button>
+      </div>
+
+      <div class="card">
+        <h3>Wichtig zu wissen</h3>
+        <p class="muted">Eisprung und fruchtbare Tage werden mit der Kalendermethode geschätzt (Eisprung ≈ 14 Tage vor der nächsten Periode). Das ist eine grobe Orientierung und <strong>keine Verhütungsmethode</strong>. Bei unregelmäßigen Zyklen können die Vorhersagen mehrere Tage abweichen.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Navigation">
+    <button type="button" data-view="calendar" aria-current="page"><span aria-hidden="true">◐</span>Kalender</button>
+    <button type="button" data-view="phases"><span aria-hidden="true">✿</span>Phasen</button>
+    <button type="button" data-view="stats"><span aria-hidden="true">▤</span>Statistik</button>
+    <button type="button" data-view="settings"><span aria-hidden="true">⚙︎</span>Einstellungen</button>
+  </nav>
+
+  <!-- ===== Tag bearbeiten ===== -->
+  <dialog id="editor">
+    <form method="dialog" id="editor-form">
+      <div class="sheet-head">
+        <h2 id="editor-title"></h2>
+        <p class="muted small" id="editor-hint"></p>
+      </div>
+
+      <h3>Blutung</h3>
+      <div class="choices segmented" id="flow-options"></div>
+
+      <h3>Symptome</h3>
+      <div class="choices" id="symptom-options"></div>
+
+      <h3>Stimmung</h3>
+      <div class="choices" id="mood-options"></div>
+
+      <h3>Notiz</h3>
+      <textarea id="note" rows="3" placeholder="Optional"></textarea>
+
+      <div class="btn-row sheet-actions">
+        <button type="button" class="btn" id="cancel-btn">Abbrechen</button>
+        <button type="button" class="btn primary" id="save-btn">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Reihenfolge wichtig: erst Hilfsfunktionen, dann die App -->
+  <script src="storage.js"></script>
+  <script src="cycle.js"></script>
+  <script src="nutrition.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

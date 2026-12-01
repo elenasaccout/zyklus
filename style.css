@@ -1,0 +1,368 @@
+/* ===== Farben (hell) ===== */
+:root {
+  --bg: #faf6f4;
+  --surface: #ffffff;
+  --surface-2: #f3ecea;
+  --text: #2b2024;
+  --muted: #7a6a70;
+  --border: #eadfdc;
+  --period: #d9466a;
+  --period-soft: #fbe3e9;
+  --on-period: #ffffff;
+  --fertile: #dcf1ec;
+  --fertile-high: #a6dccf;
+  --ovulation: #1f8a76;
+  --danger: #b3261e;
+  --shadow: 0 1px 3px rgba(60, 30, 40, 0.08);
+  color-scheme: light dark;
+}
+
+/* ===== Farben (dunkel) ===== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151114;
+    --surface: #211a1e;
+    --surface-2: #2c2328;
+    --text: #f3e9ec;
+    --muted: #a8969d;
+    --border: #3a2f34;
+    --period: #e8587c;
+    --period-soft: #4a2230;
+    --fertile: #1d3b36;
+    --fertile-high: #347a6a;
+    --ovulation: #5fd0b6;
+    --danger: #ff8a80;
+    --shadow: none;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+.top {
+  padding: calc(12px + env(safe-area-inset-top)) 16px 4px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.top h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+
+main { max-width: 480px; margin: 0 auto; padding: 8px 16px 16px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.card h3 { margin: 0 0 4px; font-size: 17px; }
+
+.muted { color: var(--muted); margin: 4px 0; }
+.small { font-size: 13px; }
+
+/* ===== Status ===== */
+.status .eyebrow { margin: 0; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.status .headline { margin: 4px 0 10px; font-size: 26px; line-height: 1.2; letter-spacing: -0.01em; }
+.chance {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--surface-2);
+}
+.chance.fertile { background: var(--fertile); }
+.chance.high { background: var(--fertile-high); }
+.note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  border-left: 3px solid var(--border);
+  padding-left: 8px;
+}
+.status .btn { margin-top: 12px; width: 100%; }
+
+/* ===== Kalender ===== */
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal-head h2 { margin: 0; font-size: 18px; }
+.icon-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-2);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.weekdays, .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.weekdays span { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 4px; }
+
+.cell {
+  position: relative;
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 15px;
+}
+.cell.empty { visibility: hidden; }
+.cell.fertile { background: var(--fertile); }
+.cell.high { background: var(--fertile-high); }
+.cell.predicted { border: 2px dashed var(--period); color: var(--period); }
+.cell.period { background: var(--period); color: var(--on-period); font-weight: 600; }
+.cell.ovulation { border-color: var(--ovulation); }
+.cell.today .num { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.cell .dot {
+  position: absolute;
+  bottom: 3px;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.link-btn {
+  display: block;
+  margin: 10px auto 0;
+  border: none;
+  background: none;
+  color: var(--period);
+  font-weight: 600;
+}
+
+.legend {
+  list-style: none;
+  padding: 0 4px;
+  margin: 0 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.legend li { display: flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 14px; border-radius: 50%; border: 2px solid transparent; }
+.swatch.period { background: var(--period); }
+.swatch.predicted { border: 2px dashed var(--period); }
+.swatch.fertile { background: var(--fertile); }
+.swatch.high { background: var(--fertile-high); }
+.swatch.ovulation { border-color: var(--ovulation); }
+
+/* ===== Buttons & Felder ===== */
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 600;
+}
+.btn.primary { background: var(--period); border-color: var(--period); color: var(--on-period); }
+.btn.danger { color: var(--danger); }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.btn-row .btn { flex: 1 1 auto; }
+
+.field { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+.field input {
+  width: 80px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  text-align: center;
+  font-size: 16px;
+}
+
+/* ===== Statistik ===== */
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; box-shadow: var(--shadow); }
+.tile .value { font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile .label { font-size: 12px; color: var(--muted); }
+
+.history { list-style: none; margin: 8px 0 0; padding: 0; }
+.history li { padding: 10px 0; border-top: 1px solid var(--border); }
+.history li:first-child { border-top: none; }
+.row-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+.row-head strong { font-variant-numeric: tabular-nums; }
+.bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+.bar .p { background: var(--period); }
+.bar .r { background: var(--fertile-high); opacity: 0.6; }
+
+.symptom-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.symptom-list li { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--border); font-size: 15px; }
+.symptom-list li:first-child { border-top: none; }
+
+/* ===== Tab-Leiste ===== */
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  justify-content: center;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar button {
+  flex: 1;
+  max-width: 160px;
+  border: none;
+  background: none;
+  padding: 8px 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.tabbar button span { font-size: 20px; line-height: 1.2; }
+.tabbar button[aria-current="page"] { color: var(--period); font-weight: 600; }
+
+/* ===== Bearbeiten (Bottom Sheet) ===== */
+dialog {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  margin: auto auto 0;
+  padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
+  border: none;
+  border-radius: 22px 22px 0 0;
+  background: var(--surface);
+  color: var(--text);
+  overflow-y: auto;
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+dialog h2 { margin: 0; font-size: 20px; }
+dialog h3 { margin: 18px 0 8px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 15px;
+}
+.chip[aria-pressed="true"] { background: var(--period-soft); border-color: var(--period); color: var(--period); font-weight: 600; }
+.segmented .chip { flex: 1; border-radius: 12px; text-align: center; padding: 10px 4px; }
+.segmented .chip[aria-pressed="true"] { background: var(--period); color: var(--on-period); }
+
+textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 16px;
+  resize: vertical;
+}
+.sheet-actions { margin-top: 18px; }
+
+/* ===== Hinweis-Meldung ===== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  max-width: calc(100% - 32px);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== Phasen-Farben ===== */
+:root {
+  --ph-menstruation: var(--period);
+  --ph-follicular: #f5d68a;
+  --ph-ovulation: #7fcdb9;
+  --ph-luteal: #cdbdf0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ph-follicular: #8a6d2a;
+    --ph-ovulation: #2f8f78;
+    --ph-luteal: #5d4b8f;
+  }
+}
+.ph-menstruation { --ph: var(--ph-menstruation); }
+.ph-follicular { --ph: var(--ph-follicular); }
+.ph-ovulation { --ph: var(--ph-ovulation); }
+.ph-luteal { --ph: var(--ph-luteal); }
+
+/* Kalender im Phasen-Modus */
+.cell.ph { background: var(--ph); }
+.cell.ph-predicted { background: color-mix(in srgb, var(--ph) 40%, transparent); }
+.cell.ph.ph-menstruation { background: transparent; border: 2px dashed var(--period); color: var(--period); }
+.swatch.ph { background: var(--ph); }
+.swatch.ph-menstruation { background: var(--period); }
+.swatch.ph-light { background: color-mix(in srgb, var(--ph-luteal) 40%, transparent); }
+
+.mode-toggle { margin-bottom: 10px; }
+.mode-toggle .chip { padding: 6px 4px; font-size: 14px; }
+
+/* Phasen-Karte auf der Startseite */
+.phase-head { display: flex; align-items: center; gap: 12px; }
+.phase-head h3 { margin: 0; font-size: 20px; }
+.phase-head .eyebrow { margin: 0; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.phase-head .phase-left { margin-left: auto; text-align: right; }
+.phase-dot { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--ph); }
+.phase-card h4, .phase-detail h4 { margin: 14px 0 6px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.compact { list-style: none; margin: 0; padding: 0; }
+.compact li { padding: 6px 0; border-top: 1px solid var(--border); font-size: 15px; }
+.compact li:first-child { border-top: none; }
+.compact li strong { display: block; }
+.compact li span { color: var(--muted); font-size: 14px; }
+
+/* Phasen-Seite */
+.phase-detail { border-top: 6px solid var(--ph); }
+.phase-detail.current { outline: 2px solid var(--ph); outline-offset: -1px; }
+.phase-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.phase-title h3 { margin: 0; font-size: 20px; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.badge.here { background: var(--ph); color: var(--text); }
+.nutrient { padding: 12px 0; border-top: 1px solid var(--border); }
+.nutrient:first-of-type { border-top: none; }
+.nutrient-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nutrient-head strong { font-size: 16px; }
+.nutrient-head .badge { flex: none; white-space: nowrap; }
+.badge.good { background: #d7efe0; color: #1d6b3d; }
+.badge.some { background: #fbefd0; color: #7a5a12; }
+@media (prefers-color-scheme: dark) {
+  .badge.good { background: #1f3d2b; color: #8fd9ac; }
+  .badge.some { background: #3d3216; color: #ecc977; }
+}
+.foods { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.foods span { padding: 4px 10px; border-radius: 999px; background: var(--surface-2); font-size: 14px; }
+.tip { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.tip::before { content: "💡 "; }
