@@ -6,12 +6,12 @@
   --text: #2b2024;
   --muted: #7a6a70;
   --border: #eadfdc;
-  --period: #d9466a;
-  --period-soft: #fbe3e9;
+  --period: #9e3323;
+  --period-soft: #f5e0dc;
   --on-period: #ffffff;
-  --fertile: #dcf1ec;
-  --fertile-high: #a6dccf;
-  --ovulation: #1f8a76;
+  --fertile: #ffe6cc;
+  --fertile-high: #ffbb75;
+  --ovulation: #ff8805;
   --danger: #b3261e;
   --shadow: 0 1px 3px rgba(60, 30, 40, 0.08);
   color-scheme: light dark;
@@ -26,11 +26,11 @@
     --text: #f3e9ec;
     --muted: #a8969d;
     --border: #3a2f34;
-    --period: #e8587c;
-    --period-soft: #4a2230;
-    --fertile: #1d3b36;
-    --fertile-high: #347a6a;
-    --ovulation: #5fd0b6;
+    --period: #d0604e;
+    --period-soft: #47211b;
+    --fertile: #4a3014;
+    --fertile-high: #8f5518;
+    --ovulation: #ff9d38;
     --danger: #ff8a80;
     --shadow: none;
   }
@@ -310,23 +310,24 @@ textarea {
 :root {
   --ph-menstruation: var(--period);
   --ph-follicular: #f5d68a;
-  --ph-ovulation: #7fcdb9;
-  --ph-luteal: #cdbdf0;
+  --ph-ovulation: #ff8805;
+  --ph-luteal: #007355;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --ph-follicular: #8a6d2a;
-    --ph-ovulation: #2f8f78;
-    --ph-luteal: #5d4b8f;
+    --ph-ovulation: #ff9d38;
+    --ph-luteal: #1a9474;
   }
 }
 .ph-menstruation { --ph: var(--ph-menstruation); }
 .ph-follicular { --ph: var(--ph-follicular); }
 .ph-ovulation { --ph: var(--ph-ovulation); }
-.ph-luteal { --ph: var(--ph-luteal); }
+.ph-luteal { --ph: var(--ph-luteal); --on-ph: #ffffff; }
 
 /* Kalender im Phasen-Modus */
-.cell.ph { background: var(--ph); }
+.cell.ph { background: var(--ph); color: var(--on-ph, inherit); }
+.cell.ph-predicted { color: inherit; }
 .cell.ph-predicted { background: color-mix(in srgb, var(--ph) 40%, transparent); }
 .cell.ph.ph-menstruation { background: transparent; border: 2px dashed var(--period); color: var(--period); }
 .swatch.ph { background: var(--ph); }
@@ -363,7 +364,7 @@ textarea {
   background: var(--surface-2);
   color: var(--muted);
 }
-.badge.here { background: var(--ph); color: var(--text); }
+.badge.here { background: var(--ph); color: var(--on-ph, var(--text)); }
 .nutrient { padding: 12px 0; border-top: 1px solid var(--border); }
 .nutrient:first-of-type { border-top: none; }
 .nutrient-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
