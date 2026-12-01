@@ -6,12 +6,12 @@
   --text: #2b2024;
   --muted: #7a6a70;
   --border: #eadfdc;
-  --period: #9e3323;
-  --period-soft: #f5e0dc;
+  --period: #7b1e34;
+  --period-soft: #f4e1e5;
   --on-period: #ffffff;
-  --fertile: #ffe6cc;
-  --fertile-high: #ffbb75;
-  --ovulation: #ff8805;
+  --fertile: #ffe5f6;
+  --fertile-high: #ffbfe8;
+  --ovulation: #ff88d5;
   --danger: #b3261e;
   --shadow: 0 1px 3px rgba(60, 30, 40, 0.08);
   color-scheme: light dark;
@@ -26,11 +26,11 @@
     --text: #f3e9ec;
     --muted: #a8969d;
     --border: #3a2f34;
-    --period: #d0604e;
-    --period-soft: #47211b;
-    --fertile: #4a3014;
-    --fertile-high: #8f5518;
-    --ovulation: #ff9d38;
+    --period: #9a2d48;
+    --period-soft: #3d1620;
+    --fertile: #45213b;
+    --fertile-high: #8a3e74;
+    --ovulation: #ff88d5;
     --danger: #ff8a80;
     --shadow: none;
   }
@@ -310,19 +310,19 @@ textarea {
 :root {
   --ph-menstruation: var(--period);
   --ph-follicular: #f5d68a;
-  --ph-ovulation: #ff8805;
+  --ph-ovulation: #ff88d5;
   --ph-luteal: #007355;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --ph-follicular: #8a6d2a;
-    --ph-ovulation: #ff9d38;
-    --ph-luteal: #1a9474;
+    --ph-ovulation: #ff88d5;
+    --ph-luteal: #007355;
   }
 }
 .ph-menstruation { --ph: var(--ph-menstruation); }
 .ph-follicular { --ph: var(--ph-follicular); }
-.ph-ovulation { --ph: var(--ph-ovulation); }
+.ph-ovulation { --ph: var(--ph-ovulation); --on-ph: #2b2024; }
 .ph-luteal { --ph: var(--ph-luteal); --on-ph: #ffffff; }
 
 /* Kalender im Phasen-Modus */
