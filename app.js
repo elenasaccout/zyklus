@@ -330,9 +330,9 @@ function openEditor(key) {
 function saveEditor() {
   const entry = { ...draft, note: $('#note').value.trim() };
   const isEmpty = !entry.flow && !entry.symptoms.length && !entry.mood.length && !entry.note;
-  if (isEmpty) delete data.days[editingKey];
-  else data.days[editingKey] = entry;
+  recordDay(editingKey, isEmpty ? null : entry);
   persist();
+  scheduleSync();
   $('#editor').close();
   render();
   toast('Gespeichert');
@@ -412,16 +412,19 @@ function setupSettings() {
     const value = Math.min(max, Math.max(min, Math.round(Number(input.value)) || data.settings[field]));
     input.value = value;
     data.settings[field] = value;
+    touchSettings();
     persist();
     render();
+    scheduleSync();
   }
   cycleInput.addEventListener('change', () => update(cycleInput, 'cycleLength', 21, 45));
   periodInput.addEventListener('change', () => update(periodInput, 'periodLength', 2, 10));
 
   // Kalender-Erinnerungen
-  $('#set-reminder').addEventListener('change', (e) => { data.settings.reminderDays = Number(e.target.value); persist(); });
-  $('#set-ics-fertile').addEventListener('change', (e) => { data.settings.icsFertile = e.target.checked; persist(); });
-  $('#set-ics-ovulation').addEventListener('change', (e) => { data.settings.icsOvulation = e.target.checked; persist(); });
+  const saveSetting = (key, value) => { data.settings[key] = value; touchSettings(); persist(); scheduleSync(); };
+  $('#set-reminder').addEventListener('change', (e) => saveSetting('reminderDays', Number(e.target.value)));
+  $('#set-ics-fertile').addEventListener('change', (e) => saveSetting('icsFertile', e.target.checked));
+  $('#set-ics-ovulation').addEventListener('change', (e) => saveSetting('icsOvulation', e.target.checked));
   $('#ics-btn').addEventListener('click', exportCalendar);
   fillSettingsInputs();
 
@@ -429,9 +432,11 @@ function setupSettings() {
   $('#import-btn').addEventListener('click', () => $('#import-file').click());
   $('#import-file').addEventListener('change', importBackup);
   $('#delete-btn').addEventListener('click', () => {
-    if (!confirm('Wirklich alle Einträge löschen? Das kann nicht rückgängig gemacht werden.')) return;
-    data = emptyData();
+    const where = currentUser ? ' auf all deinen Geräten' : '';
+    if (!confirm(`Wirklich alle Einträge${where} löschen? Das kann nicht rückgängig gemacht werden.`)) return;
+    replaceAllDays({});
     persist();
+    scheduleSync(0);
     fillSettingsInputs();
     render();
     toast('Alle Daten gelöscht');
@@ -534,8 +539,11 @@ async function importBackup(event) {
     const imported = normalizeData(JSON.parse(await file.text()));
     const count = Object.keys(imported.days).length;
     if (!confirm(`Backup mit ${count} Einträgen importieren? Deine aktuellen Daten werden dabei ersetzt.`)) return;
-    data = imported;
+    replaceAllDays(imported.days);
+    data.settings = { ...imported.settings, theme: data.settings.theme, calendarMode: data.settings.calendarMode };
+    touchSettings();
     persist();
+    scheduleSync(0);
     fillSettingsInputs();
     render();
     toast('Backup importiert');
@@ -594,7 +602,11 @@ function init() {
   render();
 
   // Wenn die App über Nacht offen bleibt: beim Zurückkehren neu berechnen
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    render();
+    scheduleSync(0); // beim Öffnen der App Änderungen von anderen Geräten holen
+  });
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Offline-Modus nicht verfügbar', e));

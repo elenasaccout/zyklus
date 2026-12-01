@@ -25,11 +25,13 @@ async function setupAccount() {
   }
   const { data } = await sb.auth.getSession();
   currentUser = data.session ? data.session.user : null;
-  sb.auth.onAuthStateChange((_event, session) => {
+  sb.auth.onAuthStateChange((event, session) => {
     currentUser = session ? session.user : null;
     renderAccount();
+    if (event === 'SIGNED_IN') scheduleSync(0);
   });
   renderAccount();
+  if (currentUser) syncNow();
 }
 
 function renderAccount() {
@@ -39,9 +41,15 @@ function renderAccount() {
   if (currentUser) {
     el.innerHTML = `
       <p class="muted">Angemeldet als <strong>${escapeHtml(currentUser.email)}</strong>.</p>
-      <p class="muted small">Die Synchronisation zwischen deinen Geräten kommt im nächsten Schritt.</p>
-      <div class="btn-row"><button type="button" class="btn" id="logout-btn">Abmelden</button></div>`;
+      <p class="muted small" id="sync-status"></p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="sync-btn">Jetzt synchronisieren</button>
+        <button type="button" class="btn" id="logout-btn">Abmelden</button>
+      </div>`;
+    renderSyncStatus();
+    $('#sync-btn').addEventListener('click', () => syncNow());
     $('#logout-btn').addEventListener('click', async () => {
+      await syncNow(); // letzte Änderungen noch hochladen
       await sb.auth.signOut();
       toast('Abgemeldet');
     });

@@ -1,13 +1,16 @@
 // storage.js – Laden und Speichern der Daten im Browser (localStorage).
-// Alles bleibt auf diesem Gerät, nichts wird an einen Server geschickt.
+// Die Daten liegen immer auf dem Gerät. Wenn du angemeldet bist, gleicht sync.js sie zusätzlich mit Supabase ab.
 //
 // Aufbau der Daten:
 // {
 //   version: 1,
 //   days: {
-//     "2026-12-01": { flow: 2, symptoms: ["Krämpfe"], mood: ["Müde"], note: "..." }
+//     "2026-12-01": { flow: 2, symptoms: ["Krämpfe"], mood: ["Müde"], note: "...", updatedAt: "2026-12-01T09:00:00.000Z" }
 //   },
-//   settings: { cycleLength: 28, periodLength: 5 }
+//   tombstones: { "2026-11-03": "2026-12-01T09:00:00.000Z" },  // gelöschte Tage (damit andere Geräte es mitbekommen)
+//   settings: { cycleLength: 28, periodLength: 5, ... },
+//   settingsUpdatedAt: "...",
+//   sync: { userId: null, dirty: [], settingsDirty: false, lastSync: null }  // Stand der Synchronisation
 // }
 // flow: 0 = keine, 1 = leicht, 2 = mittel, 3 = stark
 
@@ -22,8 +25,12 @@ const DEFAULT_SETTINGS = {
   icsOvulation: false,  // Eisprung mit in den Kalender
 };
 
+function emptySync() {
+  return { userId: null, dirty: [], settingsDirty: false, lastSync: null };
+}
+
 function emptyData() {
-  return { version: 1, days: {}, settings: { ...DEFAULT_SETTINGS } };
+  return { version: 1, days: {}, tombstones: {}, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: null, sync: emptySync() };
 }
 
 // Prüft importierte oder gespeicherte Daten und bringt sie in die richtige Form.
@@ -39,9 +46,23 @@ function normalizeData(raw) {
       symptoms: Array.isArray(entry.symptoms) ? entry.symptoms.map(String) : [],
       mood: Array.isArray(entry.mood) ? entry.mood.map(String) : [],
       note: typeof entry.note === 'string' ? entry.note : '',
+      updatedAt: typeof entry.updatedAt === 'string' ? entry.updatedAt : null,
     };
   }
-  return { version: 1, days, settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) } };
+  const tombstones = {};
+  for (const [key, time] of Object.entries(raw.tombstones || {})) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(key) && typeof time === 'string' && !days[key]) tombstones[key] = time;
+  }
+  const sync = { ...emptySync(), ...(raw.sync && typeof raw.sync === 'object' ? raw.sync : {}) };
+  if (!Array.isArray(sync.dirty)) sync.dirty = [];
+  return {
+    version: 1,
+    days,
+    tombstones,
+    settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) },
+    settingsUpdatedAt: typeof raw.settingsUpdatedAt === 'string' ? raw.settingsUpdatedAt : null,
+    sync,
+  };
 }
 
 function loadData() {
