@@ -12,7 +12,14 @@
 // flow: 0 = keine, 1 = leicht, 2 = mittel, 3 = stark
 
 const STORAGE_KEY = 'zyklus-data-v1';
-const DEFAULT_SETTINGS = { cycleLength: 28, periodLength: 5, calendarMode: 'fertility' };
+const DEFAULT_SETTINGS = {
+  cycleLength: 28,
+  periodLength: 5,
+  calendarMode: 'fertility',
+  reminderDays: 2,      // Erinnerung X Tage vorher (-1 = keine)
+  icsFertile: false,    // fruchtbare Tage mit in den Kalender
+  icsOvulation: false,  // Eisprung mit in den Kalender
+};
 
 function emptyData() {
   return { version: 1, days: {}, settings: { ...DEFAULT_SETTINGS } };

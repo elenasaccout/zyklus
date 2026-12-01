@@ -11,6 +11,7 @@ Eine kleine Web-App (PWA). Alle Daten bleiben im Browser auf dem Gerät, es gibt
 | `storage.js` | Laden und Speichern der Daten im Browser (`localStorage`) |
 | `cycle.js` | Die Berechnung: Perioden erkennen, Durchschnitt, Vorhersage von Periode, Eisprung und fruchtbaren Tagen |
 | `nutrition.js` | Texte zu den vier Zyklusphasen sowie Nährstoffe und Lebensmittel je Phase. Hier kannst du gut selbst etwas ergänzen. |
+| `reminders.js` | Erstellt eine Kalenderdatei (.ics) mit den erwarteten Perioden und Erinnerungen |
 | `app.js` | Verbindet alles: zeichnet die Oberfläche und reagiert auf Klicks |
 | `sw.js` | Service Worker: Die App startet auch ohne Internet |
 | `manifest.json` | Name und Icon, wenn die App auf dem Home-Bildschirm installiert ist |
@@ -39,6 +40,5 @@ Dann im Browser `http://localhost:8417` öffnen.
 ## Ideen für später
 
 - Basaltemperatur und Ovulationstests eintragen, um die Eisprung-Schätzung zu verbessern
-- Erinnerungen („Periode in 2 Tagen")
 - Flo-Daten importieren
 - Phase 2: Synchronisation mit Supabase, damit ein Partner die Daten lesen kann

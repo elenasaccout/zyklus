@@ -418,6 +418,13 @@ function setupSettings() {
   cycleInput.addEventListener('change', () => update(cycleInput, 'cycleLength', 21, 45));
   periodInput.addEventListener('change', () => update(periodInput, 'periodLength', 2, 10));
 
+  // Kalender-Erinnerungen
+  $('#set-reminder').addEventListener('change', (e) => { data.settings.reminderDays = Number(e.target.value); persist(); });
+  $('#set-ics-fertile').addEventListener('change', (e) => { data.settings.icsFertile = e.target.checked; persist(); });
+  $('#set-ics-ovulation').addEventListener('change', (e) => { data.settings.icsOvulation = e.target.checked; persist(); });
+  $('#ics-btn').addEventListener('click', exportCalendar);
+  fillSettingsInputs();
+
   $('#export-btn').addEventListener('click', exportBackup);
   $('#import-btn').addEventListener('click', () => $('#import-file').click());
   $('#import-file').addEventListener('change', importBackup);
@@ -425,8 +432,7 @@ function setupSettings() {
     if (!confirm('Wirklich alle Einträge löschen? Das kann nicht rückgängig gemacht werden.')) return;
     data = emptyData();
     persist();
-    cycleInput.value = data.settings.cycleLength;
-    periodInput.value = data.settings.periodLength;
+    fillSettingsInputs();
     render();
     toast('Alle Daten gelöscht');
   });
@@ -435,26 +441,46 @@ function setupSettings() {
   $('#install-hint').hidden = standalone;
 }
 
-async function exportBackup() {
-  const name = `zyklus-backup-${todayKey()}.json`;
-  const file = new File([JSON.stringify(data, null, 2)], name, { type: 'application/json' });
+function fillSettingsInputs() {
+  $('#set-cycle').value = data.settings.cycleLength;
+  $('#set-period').value = data.settings.periodLength;
+  $('#set-reminder').value = String(data.settings.reminderDays);
+  $('#set-ics-fertile').checked = data.settings.icsFertile;
+  $('#set-ics-ovulation').checked = data.settings.icsOvulation;
+}
 
-  // Auf dem iPhone: Teilen-Menü (z. B. "In Dateien sichern")
+// Gibt eine Datei weiter: auf dem iPhone über das Teilen-Menü, sonst als Download.
+async function shareFile(file, title) {
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'Zyklus-Backup' });
+      await navigator.share({ files: [file], title });
       return;
     } catch (e) {
       if (e.name === 'AbortError') return;
     }
   }
-  // Sonst: normaler Download
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
-  link.download = name;
+  link.download = file.name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function exportBackup() {
+  const name = `zyklus-backup-${todayKey()}.json`;
+  await shareFile(new File([JSON.stringify(data, null, 2)], name, { type: 'application/json' }), 'Zyklus-Backup');
+}
+
+async function exportCalendar() {
+  const a = analyze();
+  if (!a.hasData) {
+    toast('Trag zuerst deine letzte Periode ein');
+    return;
+  }
+  const { text, count } = buildCalendar(a, data.settings, todayKey());
+  await shareFile(new File([text], 'zyklus-termine.ics', { type: 'text/calendar' }), 'Zyklus-Termine');
+  toast(`${count} Termine erstellt`);
 }
 
 async function importBackup(event) {
@@ -467,8 +493,7 @@ async function importBackup(event) {
     if (!confirm(`Backup mit ${count} Einträgen importieren? Deine aktuellen Daten werden dabei ersetzt.`)) return;
     data = imported;
     persist();
-    $('#set-cycle').value = data.settings.cycleLength;
-    $('#set-period').value = data.settings.periodLength;
+    fillSettingsInputs();
     render();
     toast('Backup importiert');
   } catch (e) {

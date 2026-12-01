@@ -76,6 +76,33 @@
       </div>
 
       <div class="card">
+        <h3>Kalender-Erinnerungen</h3>
+        <p class="muted">Trägt deine erwarteten Perioden der nächsten 6 Zyklen in deinen iPhone-Kalender ein, mit Erinnerung.</p>
+        <label class="field">
+          <span>Erinnerung</span>
+          <select id="set-reminder">
+            <option value="-1">Keine</option>
+            <option value="0">Am Tag selbst</option>
+            <option value="1">1 Tag vorher</option>
+            <option value="2">2 Tage vorher</option>
+            <option value="3">3 Tage vorher</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Fruchtbare Tage eintragen</span>
+          <input type="checkbox" id="set-ics-fertile">
+        </label>
+        <label class="field">
+          <span>Eisprung eintragen</span>
+          <input type="checkbox" id="set-ics-ovulation">
+        </label>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="ics-btn">In Kalender übernehmen</button>
+        </div>
+        <p class="muted small">Wähle im Teilen-Menü <strong>Kalender</strong>, falls angeboten. Sonst <strong>In Dateien sichern</strong> und die Datei danach in der Dateien-App antippen. Tipp: Leg im Kalender einen eigenen Kalender „Zyklus“ an und wähle ihn beim Import. Übernimm die Termine nach jeder neuen Periode erneut, damit sie aktuell bleiben.</p>
+      </div>
+
+      <div class="card">
         <h3>Backup</h3>
         <p class="muted">Deine Daten liegen nur auf diesem Gerät. Exportiere regelmäßig ein Backup, zum Beispiel in die Dateien-App oder iCloud Drive.</p>
         <div class="btn-row">
@@ -138,6 +165,7 @@
   <script src="storage.js"></script>
   <script src="cycle.js"></script>
   <script src="nutrition.js"></script>
+  <script src="reminders.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
