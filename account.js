@@ -1,10 +1,12 @@
-// account.js – Anmeldung bei Supabase per E-Mail-Code (ohne Passwort).
-// Warum ein Code statt eines Links? Ein Link aus der Mail öffnet sich in Safari,
-// nicht in der App auf dem Home-Bildschirm. Den Code kannst du direkt in der App eintippen.
+// account.js – Anmeldung bei Supabase mit E-Mail und Passwort.
+// Beim Registrieren schickt Supabase einen Bestätigungslink. Erst nach der Bestätigung
+// kann man sich anmelden. So kann sich niemand mit einer fremden E-Mail-Adresse ausgeben,
+// was wichtig ist, weil das Teilen über die E-Mail-Adresse läuft.
 
 const SUPABASE_URL = 'https://dhcmboaquvjzdqqvwfvf.supabase.co';
 // Öffentlicher Schlüssel: Er darf im Code stehen. Geschützt werden die Daten durch die Regeln in supabase/schema.sql.
 const SUPABASE_KEY = 'sb_publishable__czJcFSOp8zRzIopgHeovA_CNzw4sLY';
+const APP_URL = 'https://elenasaccout.github.io/zyklus/';
 
 const sb = window.supabase
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -13,7 +15,8 @@ const sb = window.supabase
   : null;
 
 let currentUser = null;
-let pendingEmail = '';
+let accountMode = 'login'; // 'login' oder 'signup'
+let accountNotice = '';
 
 async function setupAccount() {
   if (!sb) {
@@ -45,52 +48,59 @@ function renderAccount() {
     return;
   }
 
-  // Schritt 2: Code eingeben
-  if (pendingEmail) {
-    el.innerHTML = `
-      <p class="muted">Wir haben dir einen Code an <strong>${escapeHtml(pendingEmail)}</strong> geschickt.</p>
-      <form id="code-form" class="stack">
-        <input class="text-input" id="code-input" inputmode="numeric" autocomplete="one-time-code" placeholder="Code aus der E-Mail" maxlength="10" required>
-        <p class="error small" id="account-error" hidden></p>
-        <div class="btn-row">
-          <button type="button" class="btn" id="back-btn">Andere E-Mail</button>
-          <button type="submit" class="btn primary">Anmelden</button>
-        </div>
-      </form>`;
-    $('#back-btn').addEventListener('click', () => { pendingEmail = ''; renderAccount(); });
-    $('#code-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const token = $('#code-input').value.replace(/\s/g, '');
-      if (!/^\d{6,10}$/.test(token)) return showAccountError('Bitte gib den Code aus der E-Mail ein.');
-      const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'email' });
-      if (error) return showAccountError('Der Code stimmt nicht oder ist abgelaufen.');
-      pendingEmail = '';
-      toast('Angemeldet');
-    });
-    $('#code-input').focus();
-    return;
-  }
-
-  // Schritt 1: E-Mail eingeben
+  const signup = accountMode === 'signup';
   el.innerHTML = `
-    <p class="muted">Melde dich an, um deine Daten später zwischen deinen Geräten abzugleichen und mit deinem Partner zu teilen. Du bekommst einen Code per E-Mail, ein Passwort brauchst du nicht.</p>
-    <form id="email-form" class="stack">
-      <input class="text-input" id="email-input" type="email" autocomplete="email" placeholder="deine@email.de" required>
+    <p class="muted">${signup
+      ? 'Leg ein Konto an. Du bekommst danach eine E-Mail mit einem Bestätigungslink.'
+      : 'Melde dich an, um deine Daten zwischen deinen Geräten abzugleichen und mit deinem Partner zu teilen.'}</p>
+    ${accountNotice ? `<p class="note">${accountNotice}</p>` : ''}
+    <form id="account-form" class="stack">
+      <input class="text-input" id="email-input" type="email" autocomplete="username" placeholder="E-Mail-Adresse" required>
+      <input class="text-input" id="password-input" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="${signup ? 'Passwort (mind. 8 Zeichen)' : 'Passwort'}" required>
       <p class="error small" id="account-error" hidden></p>
-      <div class="btn-row"><button type="submit" class="btn primary">Code anfordern</button></div>
+      <div class="btn-row">
+        <button type="submit" class="btn primary">${signup ? 'Konto erstellen' : 'Anmelden'}</button>
+      </div>
+      <button type="button" class="link-btn" id="switch-mode">${signup ? 'Ich habe schon ein Konto' : 'Noch kein Konto? Jetzt registrieren'}</button>
     </form>`;
-  $('#email-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const email = $('#email-input').value.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAccountError('Bitte gib eine gültige E-Mail-Adresse ein.');
-    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-    if (error) {
-      const wait = /rate|seconds|limit/i.test(error.message);
-      return showAccountError(wait ? 'Zu viele Versuche. Bitte warte ein paar Minuten.' : 'Das hat nicht geklappt. Bitte versuch es noch einmal.');
-    }
-    pendingEmail = email;
+
+  $('#switch-mode').addEventListener('click', () => {
+    accountMode = signup ? 'login' : 'signup';
+    accountNotice = '';
     renderAccount();
   });
+
+  $('#account-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('#email-input').value.trim().toLowerCase();
+    const password = $('#password-input').value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAccountError('Bitte gib eine gültige E-Mail-Adresse ein.');
+    if (signup && password.length < 8) return showAccountError('Das Passwort braucht mindestens 8 Zeichen.');
+
+    if (signup) {
+      const { error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: APP_URL } });
+      if (error) return showAccountError(explainAuthError(error));
+      accountMode = 'login';
+      accountNotice = `Fast geschafft: Öffne die E-Mail an ${escapeHtml(email)} und tippe auf den Bestätigungslink. Danach meldest du dich hier an.`;
+      renderAccount();
+      return;
+    }
+
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return showAccountError(explainAuthError(error));
+    accountNotice = '';
+    toast('Angemeldet');
+  });
+}
+
+function explainAuthError(error) {
+  const msg = (error && error.message) || '';
+  if (/not confirmed/i.test(msg)) return 'Bitte bestätige zuerst deine E-Mail-Adresse über den Link in der Mail.';
+  if (/invalid login credentials/i.test(msg)) return 'E-Mail-Adresse oder Passwort stimmen nicht.';
+  if (/already registered|already exists/i.test(msg)) return 'Für diese E-Mail-Adresse gibt es schon ein Konto. Melde dich an.';
+  if (/rate|seconds|limit/i.test(msg)) return 'Zu viele Versuche. Bitte warte ein paar Minuten.';
+  if (/password/i.test(msg)) return 'Dieses Passwort ist zu schwach. Bitte wähle ein längeres.';
+  return 'Das hat nicht geklappt. Bitte versuch es noch einmal.';
 }
 
 function showAccountError(message) {
