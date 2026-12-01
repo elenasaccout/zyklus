@@ -479,8 +479,22 @@ async function exportCalendar() {
     return;
   }
   const { text, count } = buildCalendar(a, data.settings, todayKey());
-  await shareFile(new File([text], 'zyklus-termine.ics', { type: 'text/calendar' }), 'Zyklus-Termine');
-  toast(`${count} Termine erstellt`);
+  const file = new File([text], 'zyklus-termine.ics', { type: 'text/calendar' });
+  const url = URL.createObjectURL(file);
+
+  // iPhone/iPad: Datei direkt öffnen – iOS zeigt dann "Alle hinzufügen" für den Kalender.
+  // Mac/PC: als Download speichern – ein Doppelklick auf die Datei öffnet die Kalender-App.
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    window.location.href = url;
+  } else {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    link.click();
+    toast(`${count} Termine gespeichert – öffne die Datei in deinen Downloads`);
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 async function importBackup(event) {
