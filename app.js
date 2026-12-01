@@ -590,6 +590,7 @@ function init() {
   }
 
   setupSettings();
+  if (typeof setupAccount === 'function') setupAccount();
   render();
 
   // Wenn die App über Nacht offen bleibt: beim Zurückkehren neu berechnen

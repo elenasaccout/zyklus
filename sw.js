@@ -2,7 +2,7 @@
 // Strategie: erst das Netz versuchen (damit Updates sofort ankommen), sonst den Zwischenspeicher nutzen.
 // Wenn du Dateien hinzufügst, trag sie unten ein und erhöhe die Versionsnummer.
 
-const CACHE = 'zyklus-v9';
+const CACHE = 'zyklus-v10';
 const FILES = [
   './',
   'index.html',
@@ -11,6 +11,7 @@ const FILES = [
   'cycle.js',
   'nutrition.js',
   'reminders.js',
+  'account.js',
   'app.js',
   'manifest.json',
   'icons/icon-192.png?v=2',
@@ -32,7 +33,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  // Nur eigene Dateien und die Supabase-Bibliothek zwischenspeichern – niemals Daten aus der Datenbank
+  const cacheable = url.origin === self.location.origin || url.hostname === 'cdn.jsdelivr.net';
+  if (request.method !== 'GET' || !cacheable) return;
 
   event.respondWith(
     fetch(request)

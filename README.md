@@ -40,5 +40,4 @@ Dann im Browser `http://localhost:8417` öffnen.
 ## Ideen für später
 
 - Basaltemperatur und Ovulationstests eintragen, um die Eisprung-Schätzung zu verbessern
-- Flo-Daten importieren
 - Phase 2: Synchronisation mit Supabase, damit ein Partner die Daten lesen kann

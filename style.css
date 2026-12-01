@@ -375,3 +375,15 @@ textarea {
 .foods span { padding: 4px 10px; border-radius: 999px; background: var(--surface-2); font-size: 14px; }
 .tip { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
 .tip::before { content: "💡 "; }
+
+/* ===== Konto ===== */
+.stack { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.text-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 16px;
+}
+.error { color: var(--danger); margin: 0; }
