@@ -14,26 +14,25 @@
   --ovulation: #ff88d5;
   --danger: #b3261e;
   --shadow: 0 1px 3px rgba(60, 30, 40, 0.08);
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
-/* ===== Farben (dunkel) ===== */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #151114;
-    --surface: #211a1e;
-    --surface-2: #2c2328;
-    --text: #f3e9ec;
-    --muted: #a8969d;
-    --border: #3a2f34;
-    --period: #9a2d48;
-    --period-soft: #3d1620;
-    --fertile: #45213b;
-    --fertile-high: #8a3e74;
-    --ovulation: #ff88d5;
-    --danger: #ff8a80;
-    --shadow: none;
-  }
+/* ===== Farben (dunkel) – aktiv, wenn <html data-theme="dark"> gesetzt ist ===== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #151114;
+  --surface: #211a1e;
+  --surface-2: #2c2328;
+  --text: #f3e9ec;
+  --muted: #a8969d;
+  --border: #3a2f34;
+  --period: #9a2d48;
+  --period-soft: #3d1620;
+  --fertile: #45213b;
+  --fertile-high: #8a3e74;
+  --ovulation: #ff88d5;
+  --danger: #ff8a80;
+  --shadow: none;
 }
 
 * { box-sizing: border-box; }
@@ -313,12 +312,10 @@ textarea {
   --ph-ovulation: #ff88d5;
   --ph-luteal: #007355;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ph-follicular: #8a6d2a;
-    --ph-ovulation: #ff88d5;
-    --ph-luteal: #007355;
-  }
+:root[data-theme="dark"] {
+  --ph-follicular: #8a6d2a;
+  --ph-ovulation: #ff88d5;
+  --ph-luteal: #007355;
 }
 .ph-menstruation { --ph: var(--ph-menstruation); }
 .ph-follicular { --ph: var(--ph-follicular); }
@@ -372,10 +369,8 @@ textarea {
 .nutrient-head .badge { flex: none; white-space: nowrap; }
 .badge.good { background: #d7efe0; color: #1d6b3d; }
 .badge.some { background: #fbefd0; color: #7a5a12; }
-@media (prefers-color-scheme: dark) {
-  .badge.good { background: #1f3d2b; color: #8fd9ac; }
-  .badge.some { background: #3d3216; color: #ecc977; }
-}
+[data-theme="dark"] .badge.good { background: #1f3d2b; color: #8fd9ac; }
+[data-theme="dark"] .badge.some { background: #3d3216; color: #ecc977; }
 .foods { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .foods span { padding: 4px 10px; border-radius: 999px; background: var(--surface-2); font-size: 14px; }
 .tip { margin: 8px 0 0; font-size: 14px; color: var(--muted); }

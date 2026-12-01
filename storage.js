@@ -16,6 +16,7 @@ const DEFAULT_SETTINGS = {
   cycleLength: 28,
   periodLength: 5,
   calendarMode: 'fertility',
+  theme: 'auto',        // 'auto' (wie das iPhone), 'light' oder 'dark'
   reminderDays: 2,      // Erinnerung X Tage vorher (-1 = keine)
   icsFertile: false,    // fruchtbare Tage mit in den Kalender
   icsOvulation: false,  // Eisprung mit in den Kalender

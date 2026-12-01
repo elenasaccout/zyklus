@@ -439,6 +439,33 @@ function setupSettings() {
 
   const standalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
   $('#install-hint').hidden = standalone;
+
+  // Darstellung: Automatisch / Hell / Dunkel
+  for (const [value, label] of [['auto', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']]) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip';
+    btn.textContent = label;
+    btn.dataset.value = value;
+    btn.addEventListener('click', () => {
+      data.settings.theme = value;
+      persist();
+      fillSettingsInputs();
+    });
+    $('#theme-options').append(btn);
+  }
+  // Bei "Automatisch" mitwechseln, wenn das iPhone zwischen Hell und Dunkel umschaltet
+  systemDark.addEventListener('change', applyTheme);
+  fillSettingsInputs();
+}
+
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+function applyTheme() {
+  const pref = data.settings.theme;
+  const dark = pref === 'dark' || (pref === 'auto' && systemDark.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('#theme-color').setAttribute('content', dark ? '#151114' : '#faf6f4');
 }
 
 function fillSettingsInputs() {
@@ -447,6 +474,8 @@ function fillSettingsInputs() {
   $('#set-reminder').value = String(data.settings.reminderDays);
   $('#set-ics-fertile').checked = data.settings.icsFertile;
   $('#set-ics-ovulation').checked = data.settings.icsOvulation;
+  for (const btn of $('#theme-options').children) btn.setAttribute('aria-pressed', String(btn.dataset.value === data.settings.theme));
+  applyTheme();
 }
 
 // Gibt eine Datei weiter: auf dem iPhone über das Teilen-Menü, sonst als Download.

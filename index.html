@@ -5,8 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Zyklus</title>
   <meta name="description" content="Persönlicher Zyklus-Tracker – deine Daten bleiben auf deinem Gerät.">
-  <meta name="theme-color" content="#faf6f4" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#151114" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" id="theme-color" content="#faf6f4">
+  <script>
+    // Hell/Dunkel sofort setzen, damit die Seite beim Start nicht kurz in der falschen Farbe aufblitzt
+    (function () {
+      var pref = 'auto';
+      try { pref = JSON.parse(localStorage.getItem('zyklus-data-v1')).settings.theme || 'auto'; } catch (e) {}
+      var dark = pref === 'dark' || (pref === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
   <!-- iPhone: als App auf dem Home-Bildschirm -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -58,6 +66,11 @@
 
     <!-- ===== Einstellungen ===== -->
     <section id="view-settings" class="view" hidden>
+      <div class="card">
+        <h3>Darstellung</h3>
+        <div class="choices segmented" id="theme-options" role="group" aria-label="Darstellung" style="margin-top:10px"></div>
+      </div>
+
       <div class="card" id="install-hint" hidden>
         <h3>Als App installieren</h3>
         <p class="muted">Öffne diese Seite in Safari, tippe auf <strong>Teilen</strong> und dann auf <strong>Zum Home-Bildschirm</strong>. Danach startet Zyklus wie eine normale App.</p>
