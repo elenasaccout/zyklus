@@ -46,11 +46,18 @@ function renderAccount() {
         <button type="button" class="btn" id="sync-btn">Jetzt synchronisieren</button>
         <button type="button" class="btn" id="logout-btn">Abmelden</button>
       </div>`;
+    el.insertAdjacentHTML('beforeend', '<div id="share-section"></div>');
     renderSyncStatus();
+    renderShares();
+    loadShares();
     $('#sync-btn').addEventListener('click', () => syncNow());
     $('#logout-btn').addEventListener('click', async () => {
+      leaveViewer();
       await syncNow(); // letzte Änderungen noch hochladen
       await sb.auth.signOut();
+      myShares = [];
+      sharedWithMe = [];
+      autoViewTried = false;
       toast('Abgemeldet');
     });
     return;

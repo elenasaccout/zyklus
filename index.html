@@ -31,6 +31,11 @@
   </header>
 
   <main>
+    <!-- Hinweis im Ansehen-Modus (geteilte Daten) -->
+    <div class="viewer-banner" id="viewer-banner" hidden>
+      <span id="viewer-text"></span>
+      <button type="button" class="link-btn" id="viewer-exit">Zu meinen Daten</button>
+    </div>
     <!-- ===== Kalender ===== -->
     <section id="view-calendar" class="view">
       <div class="card status" id="status"></div>
@@ -66,7 +71,7 @@
 
     <!-- ===== Einstellungen ===== -->
     <section id="view-settings" class="view" hidden>
-      <div class="card">
+      <div class="card theme-card">
         <h3>Darstellung</h3>
         <div class="choices segmented" id="theme-options" role="group" aria-label="Darstellung" style="margin-top:10px"></div>
       </div>
@@ -189,6 +194,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" crossorigin="anonymous"></script>
   <script src="account.js"></script>
   <script src="sync.js"></script>
+  <script src="share.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 // Strategie: erst das Netz versuchen (damit Updates sofort ankommen), sonst den Zwischenspeicher nutzen.
 // Wenn du Dateien hinzufügst, trag sie unten ein und erhöhe die Versionsnummer.
 
-const CACHE = 'zyklus-v12';
+const CACHE = 'zyklus-v13';
 const FILES = [
   './',
   'index.html',
@@ -13,6 +13,7 @@ const FILES = [
   'reminders.js',
   'account.js',
   'sync.js',
+  'share.js',
   'app.js',
   'manifest.json',
   'icons/icon-192.png?v=2',

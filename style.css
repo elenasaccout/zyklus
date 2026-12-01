@@ -387,3 +387,29 @@ textarea {
   font-size: 16px;
 }
 .error { color: var(--danger); margin: 0; }
+
+/* ===== Teilen / Ansehen-Modus ===== */
+#share-section h4 { margin: 18px 0 4px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.share-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.share-row .link-btn { margin: 0; flex: none; }
+.danger-link { color: var(--danger); }
+.viewer-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: var(--period-soft);
+  color: var(--text);
+  font-size: 14px;
+}
+.viewer-banner[hidden] { display: none; }
+.viewer-banner .link-btn { margin: 0; flex: none; }
+/* Im Ansehen-Modus: nichts bearbeiten, nur Darstellung und Konto einstellen */
+.viewing #log-today { display: none; }
+.viewing #view-settings .card:not(#account):not(.theme-card) { display: none; }
+#editor.readonly .chip { pointer-events: none; }
+#editor.readonly .chip[aria-pressed="false"] { display: none; }
+#editor.readonly #save-btn { display: none; }

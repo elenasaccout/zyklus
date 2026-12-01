@@ -52,7 +52,7 @@ function touchSettings() {
 }
 
 function scheduleSync(delay = 1500) {
-  if (typeof currentUser === 'undefined' || !currentUser) return;
+  if (typeof currentUser === 'undefined' || !currentUser || viewingOwner) return;
   clearTimeout(syncTimer);
   syncTimer = setTimeout(syncNow, delay);
 }
@@ -60,7 +60,7 @@ function scheduleSync(delay = 1500) {
 // ---------- Abgleich ----------
 
 async function syncNow() {
-  if (!sb || !currentUser) return;
+  if (!sb || !currentUser || viewingOwner) return;
   if (syncing) { syncAgain = true; return; }
   if (!navigator.onLine) return setSyncState('offline');
 

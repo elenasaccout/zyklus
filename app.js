@@ -47,6 +47,7 @@ function toast(message) {
 }
 
 function persist() {
+  if (viewingOwner) return; // geteilte Daten einer anderen Person nie auf diesem Gerät speichern
   if (!saveData(data)) toast('Speichern fehlgeschlagen – Speicher voll?');
 }
 
@@ -324,6 +325,10 @@ function openEditor(key) {
   $('#editor-hint').textContent = hints.join(' · ');
   $('#note').value = entry.note || '';
   syncEditor();
+  // Im Ansehen-Modus nur anzeigen, nicht bearbeiten
+  $('#editor').classList.toggle('readonly', !!viewingOwner);
+  $('#note').readOnly = !!viewingOwner;
+  $('#cancel-btn').textContent = viewingOwner ? 'Schließen' : 'Abbrechen';
   $('#editor').showModal();
 }
 
