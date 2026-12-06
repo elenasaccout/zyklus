@@ -1,71 +1,48 @@
-"""Erzeugt die App-Icons (PNG) aus den Linien unten – ohne zusätzliche Programme.
+"""Erzeugt die App-Icons (PNG) – ohne zusätzliche Programme.
 
 Aufruf im Projektordner:  python3 tools/make_icons.py
-Die Linien entsprechen icons/icon.svg (Koordinaten auf einer 180 × 180 Fläche).
+Das Motiv entspricht icons/icon.svg (Koordinaten auf einer 180 × 180 Fläche):
+ein weißer Ring (der Zyklus) mit einem rosa Punkt oben (der Eisprung) auf Burgunderrot.
 """
 import os
 import struct
 import zlib
 
-BACKGROUND = (0x7B, 0x1E, 0x34)  # Burgunderrot
-LINE = (0xFF, 0xFF, 0xFF)        # Weiß
-STROKE_WIDTH = 3.2
+BACKGROUND = (0x7B, 0x1E, 0x34)  # Burgunderrot (Periode)
+RING = (0xFF, 0xFF, 0xFF)        # Weiß
+DOT = (0xFF, 0x88, 0xD5)         # Rosa (Ovulation)
 
-# Jede Linie: Startpunkt und danach kubische Bézier-Kurven (Kontrollpunkt 1, Kontrollpunkt 2, Endpunkt)
-PATHS = [
-    [(68, 30), [(63, 44), (62, 56), (67, 70)], [(73, 86), (75, 98), (72, 112)], [(69, 126), (55, 136), (55, 156)]],
-    [(112, 30), [(117, 44), (118, 56), (113, 70)], [(107, 86), (105, 98), (108, 112)], [(111, 126), (125, 136), (125, 156)]],
-    # das kleine Y
-    [(86, 131), [(87.5, 134.5), (89, 137), (90, 139)], [(91, 137), (92.5, 134.5), (94, 131)]],
-    [(90, 139), [(90, 141.5), (90, 143.5), (90, 146)]],
-]
+CENTER = (90, 90)
+RING_RADIUS = 45   # Mitte der Ringlinie
+RING_WIDTH = 18
+DOT_CENTER = (90, 45)
+DOT_RADIUS = 13.5
 
 
-def bezier_points(start, curves, steps=40):
-    points = [start]
-    p0 = start
-    for c1, c2, p3 in curves:
-        for i in range(1, steps + 1):
-            t = i / steps
-            u = 1 - t
-            x = u**3 * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t**3 * p3[0]
-            y = u**3 * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t**3 * p3[1]
-            points.append((x, y))
-        p0 = p3
-    return points
+def clamp(v):
+    return max(0.0, min(1.0, v))
 
 
 def render(size):
     scale = size / 180
-    radius = STROKE_WIDTH * scale / 2
-    coverage = [[0.0] * size for _ in range(size)]
-
-    for path in PATHS:
-        pts = [(x * scale, y * scale) for x, y in bezier_points(path[0], path[1:])]
-        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-            x0 = max(0, int(min(ax, bx) - radius - 2))
-            x1 = min(size - 1, int(max(ax, bx) + radius + 2))
-            y0 = max(0, int(min(ay, by) - radius - 2))
-            y1 = min(size - 1, int(max(ay, by) + radius + 2))
-            dx, dy = bx - ax, by - ay
-            length2 = dx * dx + dy * dy or 1e-9
-            for py in range(y0, y1 + 1):
-                cy = py + 0.5
-                row = coverage[py]
-                for px in range(x0, x1 + 1):
-                    cx = px + 0.5
-                    t = max(0.0, min(1.0, ((cx - ax) * dx + (cy - ay) * dy) / length2))
-                    ddx, ddy = cx - (ax + t * dx), cy - (ay + t * dy)
-                    d = (ddx * ddx + ddy * ddy) ** 0.5
-                    c = max(0.0, min(1.0, radius + 0.5 - d))  # weiche Kanten
-                    if c > row[px]:
-                        row[px] = c
+    cx, cy = CENTER[0] * scale, CENTER[1] * scale
+    dx0, dy0 = DOT_CENTER[0] * scale, DOT_CENTER[1] * scale
+    ring_r, ring_half = RING_RADIUS * scale, RING_WIDTH * scale / 2
+    dot_r = DOT_RADIUS * scale
 
     raw = bytearray()
-    for row in coverage:
+    for py in range(size):
         raw.append(0)
-        for c in row:
-            raw += bytes(round(BACKGROUND[i] + (LINE[i] - BACKGROUND[i]) * c) for i in range(3))
+        y = py + 0.5
+        for px in range(size):
+            x = px + 0.5
+            # Abdeckung mit weichen Kanten (Abstand zur Form, 1 Pixel Übergang)
+            d_ring = abs(((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 - ring_r)
+            ring = clamp(ring_half + 0.5 - d_ring)
+            dot = clamp(dot_r + 0.5 - ((x - dx0) ** 2 + (y - dy0) ** 2) ** 0.5)
+            color = [BACKGROUND[i] + (RING[i] - BACKGROUND[i]) * ring for i in range(3)]
+            color = [color[i] + (DOT[i] - color[i]) * dot for i in range(3)]
+            raw += bytes(round(c) for c in color)
     return bytes(raw)
 
 

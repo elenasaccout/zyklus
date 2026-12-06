@@ -2,7 +2,7 @@
 // Strategie: erst das Netz versuchen (damit Updates sofort ankommen), sonst den Zwischenspeicher nutzen.
 // Wenn du Dateien hinzufügst, trag sie unten ein und erhöhe die Versionsnummer.
 
-const CACHE = 'zyklus-v13';
+const CACHE = 'zyklus-v14';
 const FILES = [
   './',
   'index.html',
@@ -16,9 +16,9 @@ const FILES = [
   'share.js',
   'app.js',
   'manifest.json',
-  'icons/icon-192.png?v=2',
-  'icons/icon-512.png?v=2',
-  'icons/apple-touch-icon.png?v=2',
+  'icons/icon-192.png?v=3',
+  'icons/icon-512.png?v=3',
+  'icons/apple-touch-icon.png?v=3',
 ];
 
 self.addEventListener('install', (event) => {

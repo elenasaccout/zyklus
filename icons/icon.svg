@@ -1,9 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
   <!-- Vorlage für das App-Icon. Die PNG-Dateien erzeugt tools/make_icons.py daraus. -->
   <rect width="180" height="180" fill="#7B1E34"/>
-  <g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M68 30C63 44 62 56 67 70C73 86 75 98 72 112C69 126 55 136 55 156"/>
-    <path d="M112 30C117 44 118 56 113 70C107 86 105 98 108 112C111 126 125 136 125 156"/>
-    <path d="M86 131C87.5 134.5 89 137 90 139C91 137 92.5 134.5 94 131M90 139C90 141.5 90 143.5 90 146"/>
-  </g>
+  <circle cx="90" cy="90" r="45" fill="none" stroke="#ffffff" stroke-width="18"/>
+  <circle cx="90" cy="45" r="13.5" fill="#FF88D5"/>
 </svg>
